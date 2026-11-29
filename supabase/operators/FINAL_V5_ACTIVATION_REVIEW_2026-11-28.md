@@ -68,3 +68,16 @@ On any mismatch or unexpected access: stop new enrollment immediately and invali
 - [ ] Explicit written approval for each production change
 
 **No user data, authorization token, password or PIN should be committed to the repository.**
+
+## Remote network/privacy verification — 2026-11-28 (read-only)
+
+Evidence inspected: `child.html`, `child-vault.js`, `child-session.js`, `auth-config.js`, `auth.html`, `permission.html`, `tests/child-network-privacy.mjs` on `main`, current Netlify project/deployment, and Netlify request analytics.
+
+- Child Mode loads local `/vault-theme.css`, `/auth-config.js`, and `/child-vault.js`; child modules import local same-origin JS only. No external auto-loaded image/script/style URL is specified by these child page files.
+- Child Mode explicitly POSTs to `https://cuyrujodyxpxzkdwxstk.supabase.co/rest/v1/rpc/fairybucks_child_action`. The fetch opts out of cookies (`credentials:'omit'`), requests `cache:'no-store'` and `referrerPolicy:'no-referrer'`; child.html also sets no-referrer meta. The child session token is in sessionStorage, not long-lived localStorage.
+- Parent auth page uses the Supabase JavaScript SDK from `https://cdn.jsdelivr.net`; this is parent-facing and must be reflected in vendor/privacy review.
+- The static regression `tests/child-network-privacy.mjs` guards against known tracking endpoints/writers and remote child imports. This **does not capture network requests from a real browser**, SDK behavior, browser extensions, provider logs, or tracking at infrastructure level.
+- Netlify project reports published deploy `ready`. The available Netlify URL analytics listed hosted assets, including deploy-preview pages. Those logs see requests to Netlify, not the browser's Supabase or other third-party outbound requests. **Do not claim HAR/network verification complete.**
+- Live Supabase release flags remained OFF during this inspection.
+
+**Result:** Static code and hosting privacy review *completed, with no unexpected child-page third-party endpoint found in the inspected code*. Browser traffic inspection and independently supported consent-method/provider determination remain OPEN. No activation signoff is implied.
