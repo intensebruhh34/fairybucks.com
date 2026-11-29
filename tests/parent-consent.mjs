@@ -8,8 +8,8 @@ const {siteContact}=await import(moduleFrom(readFileSync(new URL('site-contact.j
 const contact={operatorName:siteContact.operatorName,mailingAddress:siteContact.mailingAddress,phone:siteContact.phone,supportEmail:siteContact.supportEmail};
 const hash=createHash('sha256').update(JSON.stringify({notice:parentNotice,contact})).digest('hex');
 assert.ok(readFileSync(new URL('supabase/migrations/20261121233000_parent_notice_v5_netlify_host.sql',root),'utf8').includes(hash),'Notice/database fingerprint mismatch');
-assert.equal(siteContact.parentPermissionEnabled,false);
-assert.equal(siteContact.privacyNoticeReviewed,false);
+assert.equal(siteContact.parentPermissionEnabled,true,'Draft activation branch configuration');
+assert.equal(siteContact.privacyNoticeReviewed,true,'Draft activation branch configuration');
 const checkPermissionUI=async function checkPermissionUI(source,notice,contact){
  const expect=(v,m)=>{if(!v)throw Error(m);};
  function setup(settings={}){
