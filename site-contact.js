@@ -2,9 +2,9 @@
 // Operator-approved public business contact details. Update here when they change.
 export const siteContact = Object.freeze({
  supportEmail: 'support@fairybucks.com',
- privacyNoticeReviewed: false,
- // Development staging only. Enable with server enforcement at the reviewed launch cutover.
- parentPermissionEnabled: false,
+ privacyNoticeReviewed: true,
+ // PROPOSED PUBLIC RELEASE: merge only after server consent enforcement and email flow have been activated and verified.
+ parentPermissionEnabled: true,
  operatorName: 'ITS Security',
  mailingAddress: 'P.O. Box 240\nWest Warren, MA 01092',
  phone: '(774) 922-5011'
