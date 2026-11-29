@@ -1,5 +1,6 @@
-// Launch preparation only. This gate must remain green while public enrollment is OFF.
-// A later explicit, reviewed activation must replace these staging-only expectations.
+// PROPOSED launch configuration only. This branch must NOT be merged before
+// server consent enforcement, Edge email permission, and operator release approval.
+// A passing static test is not live launch verification.
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -8,10 +9,10 @@ const read=path=>readFileSync(new URL(path,root),'utf8');
 const load=async path=>import('data:text/javascript;base64,'+Buffer.from(read(path)).toString('base64'));
 const {siteContact}=await load('site-contact.js');
 const {parentNotice}=await load('parent-notice.js');
-assert.equal(siteContact.privacyNoticeReviewed,false,'STOP: public privacy-review flag switched without release approval');
-assert.equal(siteContact.parentPermissionEnabled,false,'STOP: public child permission flag switched without release approval');
+assert.equal(siteContact.privacyNoticeReviewed,true,'Launch PR must declare privacy review complete only after approval');
+assert.equal(siteContact.parentPermissionEnabled,true,'Launch PR must enable parent permission only at coordinated release');
 assert.equal(siteContact.supportEmail,'support@fairybucks.com','Support destination changed unexpectedly');
-assert.ok([4,5].includes(parentNotice.version),'Unexpected direct-notice version: review the upgrade');
+assert.equal(parentNotice.version,5,'Public release requires approved parent notice version 5');
 
 const comparison={notice:parentNotice,contact:{
  operatorName:siteContact.operatorName,mailingAddress:siteContact.mailingAddress,
@@ -47,5 +48,5 @@ for(const file of ['child.html','auth.html','index.html']){
 assert.match(read('tools/build-public-site.mjs'),/const allowed=/,'Expected explicit publish allowlist');
 assert.doesNotMatch(read('tools/build-public-site.mjs'),/['"]permission-test\.html['"]\s*,/,
  'Permission test page may not be part of public allowlist');
-console.log('PASS launch staging preflight: public enrollment OFF, notice '+parentNotice.version+
+console.log('PASS proposed launch code preflight (NOT live activation): notice '+parentNotice.version+
  ' / matching hash '+hash.slice(0,12)+'…, all three edge snapshots match, child money copy safe, privacy navigation and explicit build allowlist');
