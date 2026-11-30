@@ -99,7 +99,7 @@ function page(linkToken=null){
  },functions:{async invoke(name,args){state.calls.push(args.body);return {data:{parent_id:parent,status:{inspect:'test_link_ready',request:'test_notice_sent',confirm:'test_confirmation_sent'}[args.body.action]}};}}};
  const api=new Function('createClient','parentNotice','siteContact','document','location','history','window',
   pageSource.replace(/^import .+;$/gm,'')+'\nreturn {inspect};')(
-  ()=>client,parentNotice,siteContact,{getElementById:$,createElement:make},
+  ()=>client,parentNotice,{...siteContact,parentPermissionEnabled:false,privacyNoticeReviewed:false},{getElementById:$,createElement:make},
   {hash:linkToken?'#token='+linkToken:'',pathname:'/permission-test.html'},
   {replaceState(...x){state.history.push(x);}},
   {FAIRYBUCKS_AUTH_CONFIG:{url:'https://database.example.test',publishableKey:'sb_publishable_TEST'}});

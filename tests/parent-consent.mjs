@@ -8,8 +8,8 @@ const {siteContact}=await import(moduleFrom(readFileSync(new URL('site-contact.j
 const contact={operatorName:siteContact.operatorName,mailingAddress:siteContact.mailingAddress,phone:siteContact.phone,supportEmail:siteContact.supportEmail};
 const hash=createHash('sha256').update(JSON.stringify({notice:parentNotice,contact})).digest('hex');
 assert.ok(readFileSync(new URL('supabase/migrations/20261121233000_parent_notice_v5_netlify_host.sql',root),'utf8').includes(hash),'Notice/database fingerprint mismatch');
-assert.equal(siteContact.parentPermissionEnabled,false);
-assert.equal(siteContact.privacyNoticeReviewed,false);
+assert.equal(siteContact.parentPermissionEnabled,true,'Draft activation branch configuration');
+assert.equal(siteContact.privacyNoticeReviewed,true,'Draft activation branch configuration');
 const checkPermissionUI=async function checkPermissionUI(source,notice,contact){
  const expect=(v,m)=>{if(!v)throw Error(m);};
  function setup(settings={}){
@@ -32,11 +32,11 @@ const checkPermissionUI=async function checkPermissionUI(source,notice,contact){
   const flow=api.parentConsent(()=>client,allowed=>state.allowed=allowed);
   return {flow,$,state};
  }
- let s=setup();await s.flow.open('owner');
+ let s=setup({parentPermissionEnabled:false,privacyNoticeReviewed:false});await s.flow.open('owner');
  expect(!s.state.allowed&&s.state.calls===0&&s.state.authCalls===0,'Pre-launch site must deny child access without a verified rehearsal');
  expect(!s.$('consent-rehearsal-panel').hidden&&s.$('consent-rehearsal-email').value.includes('PREVIEW ONLY'),'Email preview absent');
  s.flow.clear();expect(!s.state.allowed&&s.$('consent-rehearsal-email').value==='','Sign-out retained preview');
- s=setup({rehearsal:true});await s.flow.open('owner');
+ s=setup({rehearsal:true,parentPermissionEnabled:false,privacyNoticeReviewed:false});await s.flow.open('owner');
  expect(!s.state.allowed&&!s.$('parent-consent-panel').hidden&&!s.$('consent-request-form').hidden,'Selected account did not enter gated rehearsal');
  s.state.status='verified';await s.flow.open('owner');expect(s.state.allowed,'Selected verified tester stayed blocked');
  s.state.throwError=true;await s.flow.open('owner');expect(!s.state.allowed,'Rehearsal network failure kept child access enabled');
